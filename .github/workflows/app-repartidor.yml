@@ -1,0 +1,61 @@
+# Compila la app Android del repartidor en los servidores de GitHub (gratis)
+# y la publica como descarga: .../releases/latest/download/fogon-repartidor.apk
+name: App repartidor (Android)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app-repartidor/**'
+      - 'api/icon.js'
+      - '.github/workflows/app-repartidor.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Preparar proyecto Android
+        working-directory: app-repartidor
+        run: |
+          npm install
+          npx cap add android
+          node scripts/configurar-android.js
+          npx cap sync android
+
+      - name: Compilar APK
+        working-directory: app-repartidor/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../fogon-repartidor.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fogon-repartidor
+          path: app-repartidor/fogon-repartidor.apk
+
+      - name: Publicar descarga
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: repartidor-v${{ github.run_number }}
+          name: App repartidor v${{ github.run_number }}
+          body: Instala este archivo en el celular Android del repartidor. Si el celular lo pide, permite instalar apps de esta fuente.
+          files: app-repartidor/fogon-repartidor.apk
+          make_latest: true
