@@ -1,0 +1,14 @@
+{
+  "appId": "pe.fogonnube.repartidor",
+  "appName": "Fogón Repartidor",
+  "webDir": "www",
+  "server": {
+    "url": "https://fogon-nube.vercel.app/repartidor",
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "useLegacyBridge": true,
+    "allowMixedContent": false
+  }
+}
