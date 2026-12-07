@@ -1,0 +1,5 @@
+node_modules/
+app-repartidor/android/
+app-repartidor/ios/
+app-repartidor/*.apk
+.vercel/
